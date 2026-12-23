@@ -1,0 +1,9 @@
+{% extends "base.html" %}
+{% block title %}Result: {{ v.crop_name }}{% endblock %}
+{% block content %}
+<div class="page-head section-head">
+  <div><p class="eyebrow">Prediction result</p><h1>Your crop recommendation</h1></div>
+  <div class="btn-row"><a class="btn secondary" href="{{ url_for('findcrop') }}">New prediction</a></div>
+</div>
+{% include "_result_body.html" %}
+{% endblock %}

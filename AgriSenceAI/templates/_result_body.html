@@ -1,0 +1,58 @@
+{% from "_macros.html" import shap_panel, compare_table, disclaimer %}
+{% for w in v.warnings %}<div class="alert warn" role="alert">⚠️ {{ w }}</div>{% endfor %}
+
+<section class="card result-hero">
+  <div>
+    <p class="eyebrow">Top recommendation</p>
+    <h2 class="crop-title">{{ v.crop_name }}</h2>
+    <p>{{ v.pred.explanation }}</p>
+    <div class="chip-row">
+      <span class="badge {{ v.summary.soil_badge }}">Soil: {{ v.summary.soil_status }}</span>
+      <span class="badge {{ v.summary.climate_badge }}">Climate: {{ v.summary.climate_status }}</span>
+    </div>
+    <p style="margin-top:.8rem">{{ v.summary.summary_text }}</p>
+    <div class="btn-row">
+      <a class="btn small" href="{{ url_for('analysis', id=v.pred.id) }}">Soil &amp; climate analysis</a>
+      <a class="btn small secondary" href="{{ url_for('insights', id=v.pred.id) }}">Visual insights</a>
+      <a class="btn small secondary" href="{{ url_for('assistant_page', id=v.pred.id) }}">Ask the assistant</a>
+    </div>
+  </div>
+  <div>
+    <p class="small muted" style="margin-bottom:.2rem"><strong>Model agreement</strong></p>
+    <p class="big-num" style="margin:0">{{ v.agreement }}% <span class="badge {{ v.band|lower }}">{{ v.band }}</span></p>
+    <div class="meter" role="img" aria-label="Model agreement {{ v.agreement }} percent"><span style="width: {{ v.agreement }}%"></span></div>
+    <p class="small muted" style="margin-top:.5rem">Share of the Random Forest's decision trees that favour this crop. It is a vote share, <strong>not</strong> a calibrated probability, and not a guarantee of crop success.</p>
+  </div>
+</section>
+
+<section class="section">
+  <div class="section-head"><h2>Top 3 crop recommendations</h2></div>
+  <div class="top3">
+    {% for t in v.top %}
+    <article class="card crop-card {{ ['first', 'second', 'third'][loop.index0] }}">
+      <span class="rank">#{{ t.rank }}</span>
+      <h3>{{ t.display }}</h3>
+      <div class="big-num">{{ t.confidence }}%</div>
+      <div class="meter {{ 'orange' if not loop.first }}"><span style="width: {{ t.confidence }}%"></span></div>
+      <p class="small muted" style="margin-top:.4rem">Model agreement · {{ t.band }}
+        {% if v.comparison %}· {{ v.comparison[loop.index0].ideal }} of 7 factors in its usual range{% endif %}</p>
+      {% if loop.first %}<span class="badge suitable">Model's choice</span>{% else %}<span class="badge unknown">Alternative</span>{% endif %}
+    </article>
+    {% endfor %}
+  </div>
+  {% if v.top|length > 1 and v.top[1].confidence >= 0.5 * v.top[0].confidence %}
+  <p class="small muted" style="margin-top:.6rem">The second crop has substantial agreement too, so compare both before deciding.</p>
+  {% endif %}
+</section>
+
+<section class="card section">
+  <h2>Why this crop? (Explainable AI)</h2>
+  {{ shap_panel(v.shap) }}
+</section>
+
+<section class="card section">
+  <h2>Crop comparison</h2>
+  <p class="muted">How your field values sit against the usual range of each top crop in the dataset.</p>
+  {{ compare_table(v.comparison) }}
+</section>
+{{ disclaimer() }}

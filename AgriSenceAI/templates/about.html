@@ -1,0 +1,29 @@
+{% extends "base.html" %}
+{% block title %}About{% endblock %}
+{% block content %}
+<div class="page-head">
+  <p class="eyebrow">About the project</p>
+  <h1>AgriSenceAI</h1>
+  <p class="lead muted">Explainable AI-Powered Agricultural Decision Support System (Artificial Intelligence, Machine Learning and Smart Agriculture).</p>
+</div>
+<section class="card">
+  <h2>Objective</h2>
+  <p>To help farmers make informed decisions through intelligent crop recommendations, soil health analysis, climate compatibility assessment, Explainable AI and an agricultural AI assistant.</p>
+</section>
+<section class="grid g2 section">
+  <div class="card"><h2>What it includes</h2>
+    <ul><li>Crop recommendation with top-3 results and model agreement</li><li>SHAP explanations in simple language</li><li>Soil health and climate analysis with suggestions</li><li>Prediction history and details</li><li>Visual field insights and crop comparison</li><li>Model evaluation of five classifiers</li><li>Agricultural assistant (Gemini + offline fallback)</li></ul></div>
+  <div class="card"><h2>Technology</h2>
+    <ul><li>Python, Flask, SQLite</li><li>scikit-learn Random Forest (22 crops, 7 features)</li><li>SHAP (<code>TreeExplainer</code>) — currently using: <strong>{{ 'SHAP' if shap_method == 'shap' else 'occlusion fallback' }}</strong></li><li>Google Gemini API (optional) with an offline knowledge base</li><li>Plain HTML, CSS and JavaScript (no external libraries, works offline)</li></ul></div>
+</section>
+<section class="card section">
+  <h2>Please note</h2>
+  <ul>
+    <li>The model learns from a public crop-recommendation dataset of 2,200 rows. It recommends crops whose dataset conditions resemble yours.</li>
+    <li>Model agreement is the share of decision trees that vote for a crop. It is not a calibrated probability.</li>
+    <li>SHAP explains how the <em>model</em> reached its answer; it does not prove cause and effect in the field.</li>
+    <li>The tool does not replace professional soil laboratory testing or local agricultural advice.</li>
+    <li>The assistant never gives pesticide doses or mixtures; please follow product labels and consult your local agriculture office.</li>
+  </ul>
+</section>
+{% endblock %}

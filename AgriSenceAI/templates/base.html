@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="csrf-token" content="{{ csrf_token() }}">
+  <meta name="description" content="AgriSenceAI - Explainable AI-powered agricultural decision support: crop recommendation, SHAP explanations, soil and climate analysis, and an agricultural assistant.">
+  <title>{% block title %}AgriSenceAI{% endblock %} · AgriSenceAI</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+<header class="site-header">
+  <div class="container nav-wrap">
+    <a class="brand" href="{{ url_for('home') }}"><span class="leaf" aria-hidden="true">🌱</span> AgriSenceAI</a>
+    <button class="nav-toggle" id="nav-toggle" aria-expanded="false" aria-controls="main-nav">Menu ☰</button>
+    <nav class="nav" id="main-nav" aria-label="Main">
+      {% set ep = request.endpoint %}
+      <a href="{{ url_for('home') }}" class="{{ 'active' if ep == 'home' }}">Home</a>
+      <a href="{{ url_for('findcrop') }}" class="{{ 'active' if ep in ('findcrop', 'predict', 'result') }}">Find Crop</a>
+      <a href="{{ url_for('analysis') }}" class="{{ 'active' if ep == 'analysis' }}">Analysis</a>
+      <a href="{{ url_for('insights') }}" class="{{ 'active' if ep == 'insights' }}">Insights</a>
+      <a href="{{ url_for('history') }}" class="{{ 'active' if ep in ('history', 'history_detail') }}">History</a>
+      <a href="{{ url_for('assistant_page') }}" class="{{ 'active' if ep == 'assistant_page' }}">Assistant</a>
+      <a href="{{ url_for('evaluation') }}" class="{{ 'active' if ep == 'evaluation' }}">Model Evaluation</a>
+      <a href="{{ url_for('about') }}" class="{{ 'active' if ep == 'about' }}">About</a>
+    </nav>
+  </div>
+</header>
+<main>
+  <div class="container">
+    {% block content %}{% endblock %}
+  </div>
+</main>
+<footer class="site-footer">
+  <div class="container">
+    <strong>AgriSenceAI</strong> · Explainable AI-Powered Agricultural Decision Support System<br>
+    Advisory tool for learning and decision support. It does not replace a professional soil laboratory test or advice from your local agriculture office.
+  </div>
+</footer>
+<script src="{{ url_for('static', filename='js/app.js') }}"></script>
+</body>
+</html>

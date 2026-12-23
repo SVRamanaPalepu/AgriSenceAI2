@@ -1,0 +1,16 @@
+{% extends "base.html" %}
+{% block title %}Prediction #{{ v.pred.id }}{% endblock %}
+{% block content %}
+<div class="page-head section-head">
+  <div><p class="eyebrow">Prediction #{{ v.pred.id }} · {{ v.pred.date_str }} at {{ v.pred.time_str }}</p><h1>Prediction details</h1></div>
+  <div class="btn-row"><a class="btn secondary" href="{{ url_for('history') }}">← Back to history</a></div>
+</div>
+<section class="card" style="margin-bottom:1.2rem">
+  <h2>Values entered</h2>
+  <div class="table-wrap"><table>
+    <thead><tr>{% for k, m in v.fields.items() %}<th>{{ m.short }}{% if m.unit %} ({{ m.unit }}){% endif %}</th>{% endfor %}</tr></thead>
+    <tbody><tr>{% for k in v.fields %}<td>{{ v.inputs[k]|num }}</td>{% endfor %}</tr></tbody>
+  </table></div>
+</section>
+{% include "_result_body.html" %}
+{% endblock %}

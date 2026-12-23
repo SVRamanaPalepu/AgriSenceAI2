@@ -1,0 +1,46 @@
+{% extends "base.html" %}
+{% block title %}Agricultural Assistant{% endblock %}
+{% block content %}
+<div class="page-head section-head">
+  <div><p class="eyebrow">Agricultural assistant</p><h1>Ask about your field and farming</h1>
+    <p class="muted">{% if live_ai %}Answers come from Gemini, with an offline knowledge base as backup.{% else %}Running on the offline knowledge base (no Gemini key configured). Add one in your <code>.env</code> file for richer answers.{% endif %}</p></div>
+  <button class="btn secondary small" id="chat-clear" type="button">Clear chat</button>
+</div>
+
+{% if pred %}
+<div class="alert info">Discussing your <strong>{{ pred.primary_crop|crop_name }}</strong> prediction from {{ pred.date_str }} ({{ pred.time_str }}).
+  <a href="{{ url_for('result', pred_id=pred.id) }}">View result</a></div>
+{% else %}
+<div class="alert info">No prediction yet, so I can only answer general questions. <a href="{{ url_for('findcrop') }}">Find your crop</a> to get answers about your own field.</div>
+{% endif %}
+
+<div class="chat-box">
+  <div class="chat-log" id="chat-log" aria-live="polite">
+    {% if not chat_history %}
+    <div class="msg assistant"><p>Hello! I am your AgriSenceAI assistant. Ask me about crop selection, seeds, fertilizers, irrigation, soil health, crop diseases or weather-related farming.</p></div>
+    {% endif %}
+    {% for m in chat_history %}
+    <div class="msg {{ 'user' if m.sender == 'user' else 'assistant' }}" data-raw="{{ m.text }}">{{ m.text }}</div>
+    {% endfor %}
+  </div>
+  <form id="chat-form" class="chat-form" data-pred-id="{{ pred.id if pred else '' }}" autocomplete="off">
+    <input type="text" name="message" maxlength="1000" placeholder="Type your farming question…" aria-label="Your question" required>
+    <button class="btn" type="submit">Send</button>
+  </form>
+</div>
+
+<div class="chip-row" style="margin-top:1rem">
+  <span class="small muted">Try:</span>
+  {% if pred %}
+  <button class="chip" data-ask="Why was this crop recommended?">Why was this crop recommended?</button>
+  <button class="chip" data-ask="Is my soil suitable?">Is my soil suitable?</button>
+  <button class="chip" data-ask="What should I improve?">What should I improve?</button>
+  {% endif %}
+  <button class="chip" data-ask="How should I irrigate my crop?">Irrigation</button>
+  <button class="chip" data-ask="How do I choose good seeds?">Seed selection</button>
+  <button class="chip" data-ask="Which fertilizer should I use?">Fertilizers</button>
+  <button class="chip" data-ask="What does soil pH mean?">Soil pH</button>
+  <button class="chip" data-ask="How do I manage crop diseases?">Crop diseases</button>
+</div>
+<p class="disclaimer">The assistant gives general guidance only. It will not give pesticide doses or mixtures. Please confirm important decisions with your local agriculture office or KVK.</p>
+{% endblock %}

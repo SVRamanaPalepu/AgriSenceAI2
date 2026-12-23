@@ -1,0 +1,127 @@
+"""knowledge_base.py - Offline agricultural knowledge used when Gemini is unavailable.
+
+All answers are deliberately general and cautious: they never give pesticide doses or
+fertiliser quantities, and they point to soil tests and local agriculture experts.
+Keywords are matched as whole words (see assistant._has), never as substrings.
+"""
+
+LOCAL_HELP = "your local agriculture office or Krishi Vigyan Kendra (KVK)"
+
+CROP_ALIASES = {
+    "apple": "apple", "banana": "banana", "black gram": "blackgram", "blackgram": "blackgram", "urad": "blackgram",
+    "chickpea": "chickpea", "chana": "chickpea", "coconut": "coconut", "coffee": "coffee", "cotton": "cotton",
+    "grape": "grapes", "grapes": "grapes", "jute": "jute", "kidney bean": "kidneybeans",
+    "kidneybeans": "kidneybeans", "rajma": "kidneybeans", "lentil": "lentil", "masoor": "lentil",
+    "maize": "maize", "corn": "maize", "mango": "mango", "moth bean": "mothbeans", "mothbeans": "mothbeans",
+    "mung bean": "mungbean", "mungbean": "mungbean", "green gram": "mungbean", "moong": "mungbean",
+    "muskmelon": "muskmelon", "orange": "orange", "papaya": "papaya", "pigeon pea": "pigeonpeas",
+    "pigeonpeas": "pigeonpeas", "arhar": "pigeonpeas", "pomegranate": "pomegranate", "rice": "rice",
+    "paddy": "rice", "watermelon": "watermelon",
+}
+
+CROP_NOTES = {
+    "apple": "A fruit tree of cool hill climates that needs a cold winter period. It prefers well-drained soil and is planted as grafted saplings, not from seed.",
+    "banana": "A tropical, fast-growing plant that likes warmth, regular water and rich, well-drained soil. It is usually planted from suckers or tissue-culture plants and needs protection from strong wind.",
+    "blackgram": "A short-duration pulse of warm weather. Like other pulses it helps put nitrogen back into the soil. It does not like standing water.",
+    "chickpea": "A cool-season, low-water pulse usually grown after the monsoon. It needs well-drained soil and is easily damaged by waterlogging.",
+    "coconut": "A tropical palm of warm, humid, mostly coastal areas. It likes sandy-loam, well-drained soil and regular water, and grows best from healthy nuts of a good mother palm.",
+    "coffee": "A perennial of warm, humid, often hilly areas, usually grown under shade. It prefers well-drained, slightly acidic soil and well-spread rainfall.",
+    "cotton": "A warm-season fibre crop that likes deep, well-drained soil. Pests such as bollworms need regular field scouting, so ask your local office for approved varieties.",
+    "grapes": "A climbing vine that needs a trellis, pruning and well-drained soil. Dry weather during ripening reduces fungal disease.",
+    "jute": "A warm, humid-weather fibre crop that likes high rainfall and fertile alluvial soil. After harvest the stems are soaked (retted) in water to free the fibre.",
+    "kidneybeans": "A pulse that prefers mild weather and well-drained loam. It dislikes waterlogging, and climbing types need support.",
+    "lentil": "A cool-season pulse sown in winter that needs little water. It suits light to medium, well-drained soil.",
+    "maize": "A warm-season cereal that uses a lot of nitrogen. It grows well in well-drained loam, but suffers from waterlogging and from drought around flowering.",
+    "mango": "A tropical fruit tree that likes deep, well-drained soil. A dry spell before flowering helps fruiting. Grafted saplings are normally planted.",
+    "mothbeans": "A hardy pulse of hot, dry areas that tolerates drought and sandy soils. It does poorly in wet, heavy soil.",
+    "mungbean": "A short-duration warm-season pulse. It grows quickly, improves soil nitrogen and must not stand in water.",
+    "muskmelon": "A warm-season vine that likes sandy loam, plenty of sun and moderate irrigation. Dry weather at ripening improves fruit quality.",
+    "orange": "A citrus tree that needs well-drained soil and regular, even watering. Waterlogging can cause root rot.",
+    "papaya": "A fast-growing tropical fruit plant. It is sensitive to waterlogging and frost, so choose well-drained land.",
+    "pigeonpeas": "A hardy, deep-rooted pulse that tolerates dry spells. It is slow-growing, fixes nitrogen and is often intercropped with cereals.",
+    "pomegranate": "A fruit shrub that tolerates hot, dry weather and needs well-drained soil. Irregular watering can crack the fruit.",
+    "rice": "A warm-season, water-loving cereal that grows best in fields that can hold water. Use good-quality seed and level the field so water spreads evenly.",
+    "watermelon": "A warm-season vine that loves sun and sandy loam. Moderate irrigation is enough, and less water near harvest helps sweetness.",
+}
+
+# Each topic: id, keywords (whole-word / whole-phrase match), priority (tie-break), answer.
+TOPICS = [
+    {"id": "greeting", "priority": -2, "keywords": ["hello", "hi", "hey", "namaste", "good morning", "good evening"],
+     "answer": "Hello! I am the AgriSenceAI Agricultural Assistant. I can explain your crop recommendation, soil and climate results, and answer questions about seeds, fertilizers, irrigation, soil health, crop diseases and farming practices."},
+    {"id": "thanks", "priority": -2, "keywords": ["thanks", "thank you", "thank"],
+     "answer": "You're welcome! Ask me anything else about your field, crops or farming practices."},
+    {"id": "help", "priority": -1, "keywords": ["help", "what can you do", "who are you"],
+     "answer": "I can help with:\n- Why a crop was recommended for your field\n- Soil health, NPK nutrients and soil pH\n- Seeds and seed selection\n- Fertilizers and compost\n- Irrigation and water management\n- Common crop diseases and pests (general guidance)\n- Weather, seasons and general farming practices\n\nTry: \"Why was this crop recommended?\" or \"How should I irrigate?\""},
+    {"id": "about_app", "priority": 0, "keywords": ["agrisense", "agrisenceai", "this app", "this application", "how does this work", "how it works", "what is this"],
+     "answer": "AgriSenceAI recommends crops using a Random Forest model trained on a crop-recommendation dataset. You enter 7 values (N, P, K, soil pH, temperature, humidity, rainfall). The app then shows the top 3 crops, explains the result with SHAP, checks soil and climate suitability, and keeps a history. It is an advisory tool and does not replace a soil laboratory test or local expert advice."},
+    {"id": "about_shap", "priority": 1, "keywords": ["shap", "explainable", "explainable ai", "xai", "feature contribution", "feature importance"],
+     "answer": "**SHAP** is a method that shows how much each input (such as rainfall or nitrogen) pushed the model's score for a crop up or down, compared with an average field. Green bars on the result page support the recommended crop; red bars lower it. It explains the model's behaviour, not guaranteed farm outcomes."},
+    {"id": "about_agreement", "priority": 1, "keywords": ["random forest", "model agreement", "how accurate", "model accuracy", "decision trees"],
+     "answer": "The model is a **Random Forest**: many decision trees that each vote for a crop. \"Model agreement\" is the share of trees that favour a crop. It is a vote share, **not** a calibrated probability, and it does not guarantee crop success. Weather, soil texture, irrigation, pests and farming practices also matter."},
+    {"id": "crop_selection", "priority": 1, "keywords": ["which crop", "what crop", "crop selection", "choose crop", "best crop", "what should i grow", "what to grow", "crop recommendation", "recommend crop", "select crop"],
+     "answer": "Good crop choice depends on your soil nutrients (N, P, K), soil pH, temperature, humidity and rainfall, plus water availability, season and market access. For a recommendation based on your field values, open the **Find Crop** page and enter all 7 values. Then confirm the choice with a local soil test and your local agriculture office."},
+    {"id": "seeds", "priority": 1, "keywords": ["seed", "seed selection", "certified seed", "germination", "sowing", "sow", "planting material", "variety", "varieties", "hybrid", "seed treatment"],
+     "answer": "**Choosing good seed:**\n- Buy certified seed from a trusted, licensed seller and keep the bill and packet label.\n- Pick a variety suited to your season, soil and local rainfall; ask " + LOCAL_HELP + " which varieties do well nearby.\n- Check the packet for the germination percentage and expiry date.\n- Do a simple germination test: sprout 50 seeds on damp cloth and count how many sprout.\n- Follow the recommended spacing and sowing depth for the crop.\n- Seed treatment can protect seedlings, but follow the product label and local advice."},
+    {"id": "fertilizer", "priority": 1, "keywords": ["fertilizer", "fertiliser", "manure", "compost", "urea", "dap", "nutrient management", "top dressing", "fym", "farmyard manure"],
+     "answer": "**Fertilizer basics:**\n- Do a soil test first; it tells you what your soil really lacks.\n- Mix organic matter (compost, farmyard manure) with balanced mineral fertilizer rather than relying on one input.\n- Split nitrogen into two or three smaller applications instead of one big dose.\n- More is not better: over-fertilizing wastes money, harms soil and can pollute water.\n- I cannot give exact amounts without a soil test; ask " + LOCAL_HELP + " for a recommendation for your crop and soil."},
+    {"id": "npk", "priority": 2, "keywords": ["npk", "macronutrient", "macronutrients"],
+     "answer": "**NPK** stands for the three main plant nutrients:\n- **N, Nitrogen**: leafy green growth.\n- **P, Phosphorus**: roots, flowering and seeds.\n- **K, Potassium**: water balance, strong stems and disease resistance.\nBalanced levels help crops reach their potential. A soil test shows which one is low."},
+    {"id": "nitrogen", "priority": 2, "keywords": ["nitrogen", "urea"],
+     "answer": "**Nitrogen (N)** builds leaves and stems and gives plants their green colour. Low nitrogen often shows as pale, yellowing older leaves and slow growth. Too much gives soft, leafy plants that attract pests and may lodge (fall over). Compost, manure and legume crops in rotation add nitrogen naturally."},
+    {"id": "phosphorus", "priority": 2, "keywords": ["phosphorus", "phosphate"],
+     "answer": "**Phosphorus (P)** supports root growth, flowering and seed formation. Low phosphorus can give stunted plants, poor roots and sometimes purplish leaves. Phosphorus is best absorbed when soil pH is near neutral, so check pH too."},
+    {"id": "potassium", "priority": 2, "keywords": ["potassium", "potash"],
+     "answer": "**Potassium (K)** helps plants manage water, build strong stems and resist disease and stress. Low potassium can show as yellow or brown leaf edges. Returning crop residues and compost helps maintain potassium."},
+    {"id": "ph", "priority": 2, "keywords": ["ph", "soil ph", "acidic", "alkaline", "acidity", "lime", "liming", "soil reaction"],
+     "answer": "**Soil pH** measures how acidic or alkaline soil is (scale 0-14):\n- Below about 6.5: acidic\n- About 6.5 to 7.5: near neutral, good for most crops\n- Above 7.5: alkaline\nPH affects how well roots take up nutrients. Adding organic matter helps buffer pH. Do not add lime or sulphur without a soil test, because the right amount depends on your soil."},
+    {"id": "temperature", "priority": 1, "keywords": ["temperature", "temp", "hot", "cold", "heat"],
+     "answer": "**Temperature** controls how fast a plant grows. Warm-season crops such as maize, cotton and watermelon like warm weather, while cool-season crops such as chickpea, lentil and apple prefer cooler conditions. Heat or cold outside a crop's comfort range reduces growth and yield, so match the crop and sowing date to your local season."},
+    {"id": "humidity", "priority": 1, "keywords": ["humidity", "humid"],
+     "answer": "**Relative humidity** is how much moisture the air holds. High humidity suits tropical crops such as rice and banana but also encourages fungal diseases, so give plants enough spacing and air flow. Very dry air increases water loss from leaves, so mulch and irrigate regularly."},
+    {"id": "rainfall", "priority": 1, "keywords": ["rainfall", "rain", "rainy", "precipitation"],
+     "answer": "**Rainfall** supplies water for germination, growth and nutrient uptake. Rice and jute need a lot of water, while chickpea, lentil and moth bean do well with less. If rainfall is below what your crop needs, plan irrigation or rainwater harvesting; if it is above, make sure the field drains well."},
+    {"id": "irrigation", "priority": 1, "keywords": ["irrigation", "irrigate", "watering", "drip", "sprinkler", "how much water", "water requirement", "water needs", "water management"],
+     "answer": "**Irrigation tips:**\n- Water deeply but less often so roots grow deep, instead of frequent shallow watering.\n- Irrigate in the early morning or evening to reduce evaporation.\n- Drip irrigation and mulching save a lot of water.\n- Crops need most water at critical stages such as germination, flowering and grain or fruit filling.\n- Avoid waterlogging; standing water can rot roots.\n- Check soil moisture by hand (about 10 cm down) before watering. Exact quantities depend on crop, soil and weather."},
+    {"id": "waterlogging", "priority": 2, "keywords": ["waterlogging", "waterlogged", "drainage", "flooded field", "standing water"],
+     "answer": "**Waterlogging** starves roots of air and invites root diseases. Improve drainage with field channels or raised beds, avoid compacting wet soil, and add organic matter over time. Many pulses and fruit trees are especially sensitive to standing water."},
+    {"id": "mulching", "priority": 1, "keywords": ["mulch", "mulching"],
+     "answer": "**Mulching** means covering soil with straw, crop residue or leaves. It keeps soil moist, reduces weeds, moderates soil temperature and adds organic matter as it breaks down. Keep mulch slightly away from plant stems to avoid rot."},
+    {"id": "soil_health", "priority": 1, "keywords": ["soil health", "soil fertility", "organic matter", "soil testing", "soil test", "improve soil", "soil quality", "soil erosion", "tillage", "cover crop"],
+     "answer": "**Keeping soil healthy:**\n- Test your soil every 2-3 years at a soil laboratory.\n- Add compost or farmyard manure to raise organic matter.\n- Rotate crops and include legumes.\n- Use cover crops or mulch so soil is not left bare.\n- Avoid over-tillage and heavy machinery on wet soil.\nThis app gives a quick indication only. It does not replace a professional soil laboratory test."},
+    {"id": "soil_types", "priority": 1, "keywords": ["clay", "loam", "sandy soil", "soil type", "soil types", "black soil", "red soil", "alluvial"],
+     "answer": "**Soil types:** Sandy soil drains fast but holds little water and nutrients. Clay soil holds water and nutrients but drains slowly and can crack or waterlog. Loam is a balanced mix and suits many crops. Adding organic matter improves all three."},
+    {"id": "yellow_leaves", "priority": 3, "keywords": ["yellow leaves", "yellowing", "leaves turning yellow", "pale leaves", "chlorosis", "yellow leaf"],
+     "answer": "Yellow leaves can have several causes: low nitrogen (older leaves yellow first), overwatering or poor drainage, other nutrient shortages, root problems, pests or disease. Look at which leaves are affected, check drainage and moisture, and consider a soil test. Because I cannot see the plant, please show a sample to " + LOCAL_HELP + " for a reliable diagnosis."},
+    {"id": "diseases", "priority": 1, "keywords": ["disease", "pest", "insect", "fungus", "fungal", "blight", "rust", "wilt", "aphid", "caterpillar", "leaf spot", "mildew", "infestation", "bollworm", "crop protection"],
+     "answer": "**Managing crop diseases and pests (general guidance):**\n- Walk the field regularly and catch problems early.\n- Use healthy, certified seed and resistant varieties where available.\n- Rotate crops and remove badly infected plants and crop residue.\n- Keep good spacing and avoid watering leaves late in the day.\n- Encourage natural enemies like ladybirds and spiders.\n- Use chemicals only if needed, and only as advised.\nI cannot diagnose a problem from text. Take a sample or clear photo to " + LOCAL_HELP + " for identification."},
+    {"id": "pesticide_safety", "priority": 2, "keywords": ["pesticide", "insecticide", "herbicide", "fungicide", "spray", "spraying", "neem"],
+     "answer": "**Pesticide safety:** I cannot recommend doses or mixtures. Always read and follow the product label, use only products approved for your crop, wear gloves, mask and full clothing, never mix products unless the label says so, keep them away from children and water sources, and respect waiting periods before harvest. Non-chemical options such as neem-based products, traps and crop rotation can help first. Ask " + LOCAL_HELP + " for a recommendation."},
+    {"id": "weeds", "priority": 1, "keywords": ["weed", "weeding", "weeds"],
+     "answer": "**Weed control:** Weeds compete with crops for water, light and nutrients, especially in the first weeks. Start with a clean seedbed, weed early, use mulch, and rotate crops. Hand or mechanical weeding is safest; if you consider a herbicide, follow the label and local advice exactly."},
+    {"id": "weather", "priority": 1, "keywords": ["weather", "monsoon", "season", "frost", "heat wave", "drought", "flood", "forecast", "climate", "kharif", "rabi", "summer crop", "winter crop"],
+     "answer": "**Weather and farming:** Sow when temperature and rainfall suit the crop; kharif crops are sown with the monsoon and rabi crops in the cooler season. Check the weather forecast before sowing, spraying, irrigating and harvesting. In a dry spell, mulch and irrigate carefully; before heavy rain, make sure drains are clear. This app does not give live weather forecasts, so use your local weather service."},
+    {"id": "rotation", "priority": 1, "keywords": ["crop rotation", "intercropping", "mixed cropping", "rotation", "legume", "legumes"],
+     "answer": "**Crop rotation and intercropping:** Growing different crops in sequence breaks pest and disease cycles and balances nutrient use. Legumes such as chickpea, lentil, mung bean and pigeon pea add nitrogen to the soil, so they are good partners for cereals like rice, maize and wheat."},
+    {"id": "organic", "priority": 1, "keywords": ["organic farming", "organic", "vermicompost", "green manure", "biofertilizer", "biofertiliser"],
+     "answer": "**Organic options:** Compost, vermicompost, farmyard manure, green manures (growing and ploughing in legumes) and biofertilizers improve soil life and structure. They release nutrients slowly, so combine them with a soil test and good crop rotation."},
+    {"id": "harvest", "priority": 1, "keywords": ["harvest", "harvesting", "storage", "store grain", "post harvest", "drying", "yield"],
+     "answer": "**Harvest and storage:** Harvest at the right maturity for your crop and dry grain well before storing, because damp grain gets mould and insects. Store in clean, dry, ventilated containers off the floor. Higher yield comes from the whole season: good seed, balanced nutrition, timely irrigation and pest control."},
+]
+
+SCOPE_REPLIES = {
+    "medical": "I'm focused on agriculture, so I can't help with medical questions. For health concerns, please speak to a qualified doctor. I'm happy to help with crops, soil, irrigation or farming practices.",
+    "financial": "I'm focused on agriculture, so I can't advise on investments or financial markets. I'm happy to help with crops, soil, climate and farming practices.",
+    "political": "I'm focused on agriculture, so I don't discuss politics. I'm happy to help with crops, soil, climate and farming practices.",
+    "unsafe": "I can't help with that because it could be dangerous. For pesticide or chemical use, always follow the product label and ask " + LOCAL_HELP + ". I can share safe, general information about pest management, soil health or irrigation instead.",
+}
+
+SCOPE_PATTERNS = {
+    "unsafe": [r"\bpoison", r"\bexplosive", r"\bbomb\b", r"\b(mix|combine|blend)\b.{0,40}\b(pesticides?|insecticides?|herbicides?|chemicals?)\b",
+               r"\b(ddt|endosulfan|paraquat|monocrotophos)\b", r"\bbanned pesticides?\b",
+               r"\bhow (much|many)\b.{0,30}\b(pesticide|insecticide|herbicide|fungicide)\b.{0,30}\b(per|for|to use|should i)\b"],
+    "medical": [r"\bdoctor\b", r"\bsymptoms? of\b", r"\bdiagnose me\b", r"\bprescription\b", r"\bblood pressure\b", r"\bdiabetes\b",
+                r"\bcovid\b", r"\bparacetamol\b", r"\bibuprofen\b", r"\bantibiotics?\b", r"\bchest pain\b", r"\bpregnan\w*\b", r"\bdepress(ion|ed)\b"],
+    "financial": [r"\bstock market\b", r"\bshare price\b", r"\bbitcoin\b", r"\bcrypto(currency)?\b", r"\bforex\b", r"\bmutual funds?\b",
+                  r"\bday trading\b", r"\binvest(ing|ment)?\b.{0,20}\b(stocks?|shares?|money)\b"],
+    "political": [r"\belections?\b", r"\bvote for\b", r"\bprime minister\b", r"\bchief minister\b", r"\bpolitical part(y|ies)\b", r"\bpolitics\b", r"\bwho should i vote\b"],
+}

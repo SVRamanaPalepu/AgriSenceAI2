@@ -1,0 +1,10 @@
+{% extends "base.html" %}
+{% block title %}Error {{ code }}{% endblock %}
+{% block content %}
+<div class="card center">
+  <p class="eyebrow">Error {{ code }}</p>
+  <h1>{% if code == 404 %}Page not found{% elif code == 400 %}Request could not be processed{% else %}Something went wrong{% endif %}</h1>
+  <p class="muted">{{ message or "Please go back and try again." }}</p>
+  <div class="btn-row" style="justify-content:center"><a class="btn" href="{{ url_for('home') }}">Go to Home</a><a class="btn secondary" href="{{ url_for('findcrop') }}">Find Crop</a></div>
+</div>
+{% endblock %}

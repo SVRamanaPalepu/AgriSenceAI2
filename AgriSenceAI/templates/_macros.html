@@ -1,0 +1,87 @@
+{% macro disclaimer() %}
+<p class="disclaimer">This tool compares your values with patterns in a public crop-recommendation dataset. It is an aid for decision making and <strong>does not replace professional soil laboratory testing</strong>. Real crop success also depends on local soil texture, season, irrigation, pests, weather and farming practice. Please confirm with your local agriculture office or Krishi Vigyan Kendra (KVK).</p>
+{% endmacro %}
+
+{% macro shap_panel(s) %}
+{% if s %}
+<div class="shap">
+  <p class="small muted"><strong>Method:</strong> {{ s.method_name }}
+    {% if s.base_pct is not none %}· Average-field score for {{ s.crop_name }}: {{ s.base_pct }}% → your field: <strong>{{ s.score_pct }}%</strong>{% endif %}</p>
+  <p><strong>{{ s.headline }}</strong></p>
+  <div class="dv-legend"><span>◀ Lowers {{ s.crop_name }}</span><span>Supports {{ s.crop_name }} ▶</span></div>
+  <ul class="dv-list">
+    {% for c in s.contributions %}
+    <li class="dv-row">
+      <div class="dv-label">{{ c.label }}<small>{{ c.value_text }}</small></div>
+      <div class="dv-track" role="img" aria-label="{{ c.label }}: {{ c.signed }}, {{ c.direction }}">
+        <span class="dv-center"></span>
+        <span class="dv-bar {{ c.direction }}" style="width: {{ c.bar_pct }}%"></span>
+      </div>
+      <div class="dv-num {{ c.direction }}">{{ c.signed }}</div>
+    </li>
+    {% endfor %}
+  </ul>
+  <h3>In simple words</h3>
+  <ul class="shap-text">
+    {% for c in s.contributions if c.strength != 'negligible' %}<li>{{ c.text }}</li>{% endfor %}
+    {% for c in s.contributions if c.strength == 'negligible' %}{% if loop.first %}<li>Little or no effect: {% endif %}{{ c.label }}{% if not loop.last %}, {% else %}.</li>{% endif %}{% endfor %}
+  </ul>
+  <details class="how"><summary>How to read this chart</summary>
+    <p>Each bar shows how many <em>percentage points</em> an input moved the model's score for {{ s.crop_name }} up (green, right) or down (red, left), compared with an average field. Together with the starting value they add up to the model's score. This explains how the <em>model</em> behaves; it does not prove that an input <em>causes</em> better crop growth in your field.
+    {% if s.method != 'shap' %}<br><strong>Note:</strong> SHAP could not be loaded on this computer, so a simpler occlusion analysis is shown instead. Install the <code>shap</code> package to enable real SHAP values.{% endif %}</p>
+  </details>
+</div>
+{% else %}
+<p class="muted">An explanation could not be generated for this prediction.</p>
+{% endif %}
+{% endmacro %}
+
+{% macro compare_table(comparison) %}
+{% if comparison %}
+<div class="table-wrap">
+<table class="compare">
+  <thead><tr><th>Factor (your value)</th>{% for c in comparison %}<th>{{ c.display }}<br><small>usual range</small></th>{% endfor %}</tr></thead>
+  <tbody>
+  {% for i in range(comparison[0].cells|length) %}
+    {% set base = comparison[0].cells[i] %}
+    <tr><th>{{ base.label }}<br><small>{{ base.value }} {{ base.unit }}</small></th>
+    {% for c in comparison %}{% set cell = c.cells[i] %}
+      <td class="cmp {{ cell.badge }}"><span class="ic" aria-hidden="true">{{ cell.icon }}</span><span class="sr-only">{{ cell.status }}: </span>{{ cell.range_text }}</td>
+    {% endfor %}</tr>
+  {% endfor %}
+  <tr class="total"><th>Factors in the usual range</th>{% for c in comparison %}<td>{{ c.ideal }} of {{ c.total }}</td>{% endfor %}</tr>
+  </tbody>
+</table>
+</div>
+<p class="small muted">✓ in the usual (middle 50%) range for that crop · ! inside the crop's wider range · ✕ outside the range seen in the dataset.</p>
+{% endif %}
+{% endmacro %}
+
+{% macro param_cards(items) %}
+<div class="grid g2">
+{% for p in items %}
+  <article class="card param {{ p.badge_class }}">
+    <div class="param-top"><h3>{{ p.name }}</h3><span class="badge {{ p.badge_class }}">{{ p.status_text }}</span></div>
+    <div class="val">{{ p.value|num }} <small class="muted">{{ p.unit }}</small></div>
+    <p class="small muted">Typical average for this crop: {{ p.crop_avg|num }} {{ p.unit }}</p>
+    <p>{{ p.explanation }}</p>
+    {% if p.suggestion %}<div class="suggestion"><strong>What you can do:</strong> {{ p.suggestion }}</div>{% endif %}
+  </article>
+{% endfor %}
+</div>
+{% endmacro %}
+
+{% macro range_bars(rows) %}
+<div class="legend"><span><i style="background:#cfe3d0"></i>Full range seen for this crop</span><span><i style="background:#66bb6a"></i>Most common range (middle 50%)</span><span><i style="background:#ff9800"></i>Your value</span></div>
+{% for r in rows %}
+<div class="rb">
+  <div class="rb-head"><span>{{ r.label }}</span><span class="badge {{ r.badge }}">{{ r.status }}</span></div>
+  <div class="rb-track" role="img" aria-label="{{ r.label }} {{ r.value }} {{ r.unit }}; usual range {{ r.q25 }} to {{ r.q75 }}">
+    <span class="rb-full" style="left: {{ r.min_pct }}%; width: {{ r.max_pct - r.min_pct }}%"></span>
+    <span class="rb-iqr" style="left: {{ r.q25_pct }}%; width: {{ r.q75_pct - r.q25_pct }}%"></span>
+    <span class="rb-marker" style="left: {{ r.val_pct }}%" data-label="{{ r.value }}"></span>
+  </div>
+  <div class="rb-scale"><span>Crop min {{ r.min }}</span><span>Usual {{ r.q25 }}–{{ r.q75 }} {{ r.unit }}</span><span>Crop max {{ r.max }}</span></div>
+</div>
+{% endfor %}
+{% endmacro %}

@@ -1,0 +1,45 @@
+{% extends "base.html" %}
+{% block title %}Find Crop{% endblock %}
+{% block content %}
+<div class="page-head">
+  <p class="eyebrow">Crop recommendation</p>
+  <h1>Enter your field values</h1>
+  <p class="muted">All seven values are needed. Use numbers from a soil test and your local season's climate.</p>
+</div>
+
+{% if banner %}<div class="alert error" role="alert">{{ banner }}</div>{% endif %}
+{% if errors %}<div class="alert error" role="alert"><strong>Please fix {{ errors|length }} value{{ 's' if errors|length > 1 }} below.</strong></div>{% endif %}
+
+<form id="crop-form" class="card" method="post" action="{{ url_for('predict') }}" novalidate data-presets='{{ presets|tojson|forceescape }}'>
+  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+  {% if presets %}
+  <div class="chip-row" style="margin-bottom:1rem">
+    <span class="small muted">Try a typical sample:</span>
+    {% for crop in presets %}<button type="button" class="chip" data-preset="{{ crop }}">{{ crop|crop_name }} field</button>{% endfor %}
+  </div>
+  {% endif %}
+  {% for group, title in (('soil', 'Soil'), ('climate', 'Climate')) %}
+  <fieldset>
+    <legend>{{ title }}</legend>
+    <div class="form-grid">
+      {% for f in fields if f.group == group %}
+      <div class="field">
+        <label for="f-{{ f.key }}">{{ f.label }}{% if f.unit %} <span class="muted">({{ f.unit }})</span>{% endif %}</label>
+        <input id="f-{{ f.key }}" name="{{ f.key }}" type="text" inputmode="decimal" autocomplete="off" required
+               value="{{ form.get(f.key, '') }}" data-key="{{ f.key }}" data-min="{{ f.hard_min }}" data-max="{{ f.hard_max }}"
+               data-unit="{{ f.unit }}" data-label="{{ f.short }}" class="{{ 'invalid' if errors.get(f.key) }}"
+               aria-describedby="h-{{ f.key }} e-{{ f.key }}" placeholder="{{ f.hard_min }} to {{ f.hard_max }}">
+        <div class="hint" id="h-{{ f.key }}">{{ f.hint }}{% if f.train_range %} Seen in training: {{ f.train_range }}.{% endif %}</div>
+        <div class="field-error" id="e-{{ f.key }}" data-error-for="{{ f.key }}" role="alert">{{ errors.get(f.key, '') }}</div>
+      </div>
+      {% endfor %}
+    </div>
+  </fieldset>
+  {% endfor %}
+  <div class="btn-row">
+    <button class="btn accent" type="submit">Recommend crops</button>
+    <button class="btn secondary" type="reset">Clear</button>
+  </div>
+  <p class="small muted" style="margin-top:1rem">Values outside the range the model was trained on are still accepted when physically possible, but the result will carry a caution.</p>
+</form>
+{% endblock %}

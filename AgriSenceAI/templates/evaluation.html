@@ -1,0 +1,73 @@
+{% extends "base.html" %}
+{% block title %}Model Evaluation{% endblock %}
+{% block content %}
+<div class="page-head">
+  <p class="eyebrow">Technical evaluation</p>
+  <h1>Model performance</h1>
+  <p class="muted">Five classifiers were trained on the same data. The Random Forest is the deployed model because SHAP's TreeExplainer needs a tree-based model.</p>
+</div>
+
+{% if comparison and comparison.results %}
+{% set ds = comparison.dataset %}
+<section class="card">
+  <h2>Model comparison</h2>
+  <div class="table-wrap"><table>
+    <thead><tr><th>Model</th><th>Accuracy</th><th>Precision</th><th>Recall</th><th>F1-score</th><th>5-fold CV accuracy</th><th></th></tr></thead>
+    <tbody>
+    {% for r in comparison.results %}
+      <tr>
+        <td><strong>{{ r.model }}</strong></td>
+        <td>{{ r.accuracy }}%</td><td>{{ r.precision }}%</td><td>{{ r.recall }}%</td><td>{{ r.f1_score }}%</td>
+        <td>{% if r.cv_accuracy_mean is defined %}{{ r.cv_accuracy_mean }}% <small class="muted">± {{ r.cv_accuracy_std }}</small>{% else %}n/a{% endif %}</td>
+        <td>{% if r.model == comparison.deployed_model %}<span class="badge suitable">Deployed</span>{% endif %}
+            {% if r.model == comparison.best_model %}<span class="badge moderate">Best hold-out</span>{% endif %}</td>
+      </tr>
+    {% endfor %}
+    </tbody></table></div>
+  <p class="small muted">Accuracy, precision, recall and F1 are measured on a 20% hold-out set ({{ ds.test_rows if ds else '440' }} samples; weighted averages). CV accuracy is 5-fold cross-validation on all {{ ds.rows if ds else '2200' }} rows.</p>
+</section>
+
+<section class="card section">
+  <h2>Accuracy at a glance</h2>
+  {% for r in comparison.results %}
+  <div style="margin-bottom:.7rem">
+    <div class="section-head" style="margin-bottom:.15rem"><span>{{ r.model }}</span><strong>{{ r.accuracy }}%</strong></div>
+    <div class="meter {{ 'orange' if r.model != comparison.deployed_model }}"><span style="width: {{ r.accuracy }}%"></span></div>
+  </div>
+  {% endfor %}
+  <p class="small muted">Bars start at 0%. Differences between models are small on this dataset.</p>
+  <details class="how"><summary>Show the training chart image</summary>
+    <p><img src="{{ url_for('static', filename='model_comparison.png') }}" alt="Bar chart comparing accuracy, precision, recall and F1 of five classifiers" style="max-width:100%;height:auto"></p>
+    <p class="small muted">Note: the y-axis of this image starts at 90%, which exaggerates small differences.</p></details>
+</section>
+
+{% if comparison.feature_importances %}
+<section class="card section">
+  <h2>Which inputs matter most to the Random Forest?</h2>
+  <p class="muted">Global importance across all crops (impurity-based). This is different from SHAP, which explains a single prediction.</p>
+  {% for f in comparison.feature_importances %}
+  <div style="margin-bottom:.6rem">
+    <div class="section-head" style="margin-bottom:.15rem"><span>{{ {'N':'Nitrogen','P':'Phosphorus','K':'Potassium','ph':'Soil pH','temperature':'Temperature','humidity':'Humidity','rainfall':'Rainfall'}[f.feature] }}</span><strong>{{ f.importance }}%</strong></div>
+    <div class="meter"><span style="width: {{ f.importance * 4 }}%"></span></div>
+  </div>
+  {% endfor %}
+  <p class="small muted">Bar lengths are scaled ×4 for readability.</p>
+</section>
+{% endif %}
+
+<section class="card section">
+  <h2>Dataset and honest limitations</h2>
+  <ul>
+    <li>Dataset: {{ ds.rows if ds else 2200 }} rows, {{ comparison.total_classes }} crops, 7 numeric features. Training rows: {{ ds.train_rows if ds else 1760 }}; test rows: {{ ds.test_rows if ds else 440 }} (random split, seed {{ ds.random_state if ds else 0 }}).</li>
+    <li>The dataset is balanced and very clean, so near-perfect scores are expected. They do not guarantee the same accuracy on real farm data.</li>
+    <li>The model only knows the 7 inputs. It cannot see soil texture, season, irrigation, pests, market prices or local practice.</li>
+    <li>Model agreement is a Random Forest vote share, not a calibrated probability.</li>
+    {% if comparison.sklearn_version %}<li>Trained with scikit-learn {{ comparison.sklearn_version }}.</li>{% endif %}
+  </ul>
+  <details class="how"><summary>Crops the model can recommend ({{ comparison.total_classes }})</summary>
+    <p>{% for c in comparison.classes %}{{ c|crop_name }}{% if not loop.last %}, {% endif %}{% endfor %}</p></details>
+</section>
+{% else %}
+<div class="alert warn">No evaluation data found. Run <code>python train_models.py</code> to generate it.</div>
+{% endif %}
+{% endblock %}

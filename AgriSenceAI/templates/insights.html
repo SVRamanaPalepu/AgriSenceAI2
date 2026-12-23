@@ -1,0 +1,32 @@
+{% extends "base.html" %}
+{% from "_macros.html" import range_bars, compare_table, shap_panel, disclaimer %}
+{% block title %}Field Insights{% endblock %}
+{% block content %}
+<div class="page-head section-head">
+  <div><p class="eyebrow">Prediction #{{ v.pred.id }} · {{ v.pred.date_str }}</p>
+    <h1>Agricultural insights</h1>
+    <p class="muted">Visual view of your field values against {{ v.crop_name }} and the other top crops.</p></div>
+  <div class="btn-row"><a class="btn secondary small" href="{{ url_for('result', pred_id=v.pred.id) }}">Back to result</a>
+    <a class="btn small" href="{{ url_for('analysis', id=v.pred.id) }}">Detailed analysis</a></div>
+</div>
+
+<section class="card">
+  <h2>How well does your field fit each top crop?</h2>
+  {% for c in v.comparison %}
+  <div style="margin-bottom:.9rem">
+    <div class="section-head" style="margin-bottom:.2rem"><strong>{{ c.display }}</strong><span>{{ c.ideal }} of {{ c.total }} factors in the usual range · {{ c.within }} of {{ c.total }} within its limits</span></div>
+    <div class="meter {{ 'orange' if not loop.first }}"><span style="width: {{ c.fit_pct }}%"></span></div>
+  </div>
+  {% endfor %}
+  <p class="small muted">Fit is counted from the dataset's ranges for each crop. It is separate from the model's agreement score.</p>
+</section>
+
+<section class="card section">
+  <h2>Your values vs. {{ v.crop_name }} ranges</h2>
+  {{ range_bars(v.ranges) }}
+</section>
+
+<section class="card section"><h2>What drove the recommendation</h2>{{ shap_panel(v.shap) }}</section>
+<section class="card section"><h2>Crop comparison</h2>{{ compare_table(v.comparison) }}</section>
+{{ disclaimer() }}
+{% endblock %}

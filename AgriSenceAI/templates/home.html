@@ -1,0 +1,60 @@
+{% extends "base.html" %}
+{% block title %}Home{% endblock %}
+{% block content %}
+<section class="hero">
+  <p class="eyebrow">Explainable AI-Powered Agricultural Decision Support</p>
+  <h1>Grow the right crop, and understand why.</h1>
+  <p>Enter your soil and climate values. AgriSenceAI recommends crops with a Random Forest model, explains the result with SHAP in farmer-friendly language, checks soil and climate suitability, and answers your farming questions.</p>
+  <div class="btn-row">
+    <a class="btn accent" href="{{ url_for('findcrop') }}">Find my crop</a>
+    <a class="btn secondary" href="{{ url_for('assistant_page') }}">Ask the assistant</a>
+  </div>
+  <div class="stat-row">
+    <div class="stat"><b>{{ n_classes }}</b>crops covered</div>
+    <div class="stat"><b>7</b>field inputs (N, P, K, pH, temperature, humidity, rainfall)</div>
+    <div class="stat"><b>Top 3</b>recommendations with model agreement</div>
+    {% if deployed %}<div class="stat"><b>{{ deployed.accuracy }}%</b>hold-out accuracy on the dataset*</div>{% endif %}
+  </div>
+  {% if deployed %}<p class="small" style="margin:.8rem 0 0">*Measured on 20% of a public dataset that is known to be very clean. Real fields are messier, so treat this as a benchmark, not a promise.</p>{% endif %}
+</section>
+
+<section class="section">
+  <h2>Three things AgriSenceAI does</h2>
+  <div class="grid g3">
+    <article class="card"><div class="icon-badge" aria-hidden="true">🌾</div><h3>1. Intelligent crop recommendation</h3>
+      <p>Get the top three crops for your field, with how strongly the model's decision trees agree, and a side-by-side comparison of your values against each crop.</p></article>
+    <article class="card"><div class="icon-badge" aria-hidden="true">🔍</div><h3>2. Explainable AI</h3>
+      <p>See which inputs pushed the model toward a crop and which worked against it. {% if shap_method == 'shap' %}Explanations use real SHAP values.{% else %}SHAP is not installed here, so a simpler occlusion analysis is used.{% endif %}</p></article>
+    <article class="card"><div class="icon-badge" aria-hidden="true">💬</div><h3>3. Agricultural assistant</h3>
+      <p>Ask about seeds, fertilizers, irrigation, soil health, diseases and farming practices. It uses Gemini when configured and works offline when not.</p></article>
+  </div>
+</section>
+
+<section class="section grid g2">
+  <div class="card">
+    <h2>How it works</h2>
+    <ol class="steps">
+      <li><div><strong>Enter field values.</strong> Nitrogen, phosphorus, potassium, soil pH, temperature, humidity and rainfall.</div></li>
+      <li><div><strong>Get recommendations.</strong> The model ranks the top three crops.</div></li>
+      <li><div><strong>Understand the result.</strong> SHAP shows what drove it; the analysis pages show soil and climate suitability with suggestions.</div></li>
+      <li><div><strong>Ask questions.</strong> The assistant knows your latest prediction.</div></li>
+    </ol>
+  </div>
+  <div class="card">
+    <h2>{% if latest %}Your latest prediction{% else %}Get started{% endif %}</h2>
+    {% if latest %}
+      <p class="big-num">{{ latest.primary_crop|crop_name }}</p>
+      <p class="muted">{{ latest.date_str }} at {{ latest.time_str }} · model agreement {{ latest.confidence }}%</p>
+      <div class="btn-row">
+        <a class="btn small" href="{{ url_for('result', pred_id=latest.id) }}">View result</a>
+        <a class="btn small secondary" href="{{ url_for('analysis') }}">Soil &amp; climate</a>
+        <a class="btn small secondary" href="{{ url_for('history') }}">History</a>
+      </div>
+    {% else %}
+      <p>You have not made a prediction yet. It takes about a minute: you only need your soil test values and local climate figures.</p>
+      <a class="btn" href="{{ url_for('findcrop') }}">Start now</a>
+    {% endif %}
+    <p class="disclaimer">Advisory tool. It does not replace professional soil laboratory testing.</p>
+  </div>
+</section>
+{% endblock %}

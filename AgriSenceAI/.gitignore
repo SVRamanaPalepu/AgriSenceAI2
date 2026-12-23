@@ -1,0 +1,11 @@
+# Secrets and local data
+.env
+predictions.db
+logs/*.log*
+
+# Python
+__pycache__/
+*.pyc
+*.pyo
+.venv/
+venv/

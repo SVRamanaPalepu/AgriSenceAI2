@@ -1,0 +1,29 @@
+{% extends "base.html" %}
+{% block title %}Prediction History{% endblock %}
+{% block content %}
+<div class="page-head section-head">
+  <div><p class="eyebrow">Saved on this computer</p><h1>Prediction history</h1></div>
+  {% if predictions %}
+  <form method="post" action="{{ url_for('history_clear') }}" data-confirm="Delete all saved predictions? This cannot be undone.">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <button class="btn danger small" type="submit">Clear history</button>
+  </form>{% endif %}
+</div>
+{% if predictions %}
+<div class="card"><div class="table-wrap"><table>
+  <thead><tr><th>#</th><th>Date</th><th>Recommended crop</th><th>Agreement</th><th>N / P / K</th><th>pH</th><th>Temp</th><th>Humidity</th><th>Rain</th><th></th></tr></thead>
+  <tbody>
+  {% for p in predictions %}
+    <tr>
+      <td>{{ p.id }}</td><td>{{ p.date_str }}<br><small class="muted">{{ p.time_str }}</small></td>
+      <td><strong>{{ p.primary_crop|crop_name }}</strong></td><td>{{ p.confidence }}%</td>
+      <td>{{ p.nitrogen|num }} / {{ p.phosphorus|num }} / {{ p.potassium|num }}</td><td>{{ p.ph|num }}</td>
+      <td>{{ p.temperature|num }}°C</td><td>{{ p.humidity|num }}%</td><td>{{ p.rainfall|num }} mm</td>
+      <td><a class="btn small secondary" href="{{ url_for('history_detail', pred_id=p.id) }}">Details</a></td>
+    </tr>
+  {% endfor %}
+  </tbody></table></div></div>
+{% else %}
+<div class="card center"><p>No predictions saved yet.</p><a class="btn" href="{{ url_for('findcrop') }}">Make your first prediction</a></div>
+{% endif %}
+{% endblock %}
